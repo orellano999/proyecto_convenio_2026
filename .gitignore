@@ -1,0 +1,26 @@
+/ej/
+/convenios-api/
+/convenios-api.zip
+/gemini-code-1791667766416.md
+/TP-Integrador POWLDMOV 2026.docx
+
+# Herramientas locales de asistencia y sus informes
+.agents/
+.archify/
+.claude/
+.codex/
+.cursor/
+.ai/
+AGENTS.md
+CLAUDE.md
+.mcp.json
+/api/boost.json
+/api/CONSULTAS-PARA-CLASE.md
+
+# Configuración privada y bases de trabajo o respaldo
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-*
+*.sqlite3

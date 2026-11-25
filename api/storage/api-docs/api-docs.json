@@ -1,0 +1,1499 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Sistema de Gestión de Convenios UNLPam - API REST",
+        "description": "API REST institucional para la gestión y seguimiento de convenios de colaboración y pasantías de la Universidad Nacional de La Pampa.",
+        "contact": {
+            "name": "Facultad de Ingeniería - UNLPam",
+            "email": "soporte@ing.unlpam.edu.ar"
+        },
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://localhost:8000/api",
+            "description": "Servidor de Desarrollo Local"
+        }
+    ],
+    "paths": {
+        "/v1/agreements": {
+            "get": {
+                "tags": [
+                    "Convenios"
+                ],
+                "summary": "Listar convenios con filtros y paginación",
+                "operationId": "getAgreementsList",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/search"
+                    },
+                    {
+                        "$ref": "#/components/parameters/status"
+                    },
+                    {
+                        "$ref": "#/components/parameters/unit_id"
+                    },
+                    {
+                        "$ref": "#/components/parameters/type_id"
+                    },
+                    {
+                        "$ref": "#/components/parameters/expires_from"
+                    },
+                    {
+                        "$ref": "#/components/parameters/expires_to"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Listado paginado de convenios"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "422": {
+                        "description": "Filtros inválidos"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Convenios"
+                ],
+                "summary": "Crear un nuevo convenio (Borrador)",
+                "operationId": "createAgreement",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "code",
+                                    "title",
+                                    "type_id",
+                                    "unit_id"
+                                ],
+                                "properties": {
+                                    "code": {
+                                        "type": "string",
+                                        "example": "CONV-2026-FING-001"
+                                    },
+                                    "title": {
+                                        "type": "string",
+                                        "example": "Pasantías con Empresa X"
+                                    },
+                                    "type_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "unit_id": {
+                                        "type": "integer",
+                                        "example": 2
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Convenio creado exitosamente"
+                    },
+                    "403": {
+                        "description": "No autorizado para crear en esta unidad"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/agreements/{agreement}": {
+            "patch": {
+                "tags": [
+                    "Convenios"
+                ],
+                "summary": "Editar un borrador con control de versión e idempotencia",
+                "operationId": "7810235c19b9b44144f26aa142985791",
+                "parameters": [
+                    {
+                        "name": "agreement",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "allOf": [
+                                    {
+                                        "$ref": "#/components/schemas/MutationEnvelope"
+                                    },
+                                    {
+                                        "properties": {
+                                            "title": {
+                                                "type": "string"
+                                            },
+                                            "object": {
+                                                "type": "string",
+                                                "nullable": true
+                                            },
+                                            "scope": {
+                                                "type": "string",
+                                                "nullable": true
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Cambio confirmado o recibo del reintento",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MutationResult"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Versión obsoleta u operation_id reutilizada con otro contenido"
+                    },
+                    "422": {
+                        "description": "Datos inválidos"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/agreements/{agreement}/status": {
+            "patch": {
+                "tags": [
+                    "Convenios"
+                ],
+                "summary": "Cambiar estado con fundamento e historial atómico",
+                "operationId": "b6e1ad1fa58231e3202656b7f2c5d752",
+                "parameters": [
+                    {
+                        "name": "agreement",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "allOf": [
+                                    {
+                                        "$ref": "#/components/schemas/MutationEnvelope"
+                                    },
+                                    {
+                                        "required": [
+                                            "status",
+                                            "reason"
+                                        ],
+                                        "properties": {
+                                            "status": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "draft",
+                                                    "review",
+                                                    "approved",
+                                                    "signed",
+                                                    "completed",
+                                                    "abandoned",
+                                                    "rescinded",
+                                                    "archived"
+                                                ]
+                                            },
+                                            "reason": {
+                                                "type": "string"
+                                            },
+                                            "signed_at": {
+                                                "type": "string",
+                                                "format": "date"
+                                            },
+                                            "effective_at": {
+                                                "description": "Obligatoria al finalizar o registrar abandono; confirmación administrativa.",
+                                                "type": "string",
+                                                "format": "date"
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Transición confirmada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MutationResult"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Conflicto"
+                    },
+                    "422": {
+                        "description": "Transición o invariantes inválidas"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/agreements/{agreement}/people": {
+            "post": {
+                "tags": [
+                    "Convenios"
+                ],
+                "summary": "Agregar participación; permite repetir persona con distinta operation_id",
+                "operationId": "726bdeca0114d1da303de282c0ca7f1b",
+                "parameters": [
+                    {
+                        "name": "agreement",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "allOf": [
+                                    {
+                                        "$ref": "#/components/schemas/MutationEnvelope"
+                                    },
+                                    {
+                                        "required": [
+                                            "person_id",
+                                            "role"
+                                        ],
+                                        "properties": {
+                                            "person_id": {
+                                                "type": "integer"
+                                            },
+                                            "role": {
+                                                "type": "string"
+                                            },
+                                            "start_date": {
+                                                "type": "string",
+                                                "format": "date",
+                                                "nullable": true
+                                            },
+                                            "end_date": {
+                                                "type": "string",
+                                                "format": "date",
+                                                "nullable": true
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Participación creada o recibo original",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MutationResult"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Conflicto"
+                    },
+                    "422": {
+                        "description": "Datos inválidos"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/agreements/{agreement}/links": {
+            "get": {
+                "tags": [
+                    "Convenios"
+                ],
+                "summary": "Consultar el antecedente autorizado del convenio",
+                "operationId": "afe48ef2543141b8e3cb5d4632f4c111",
+                "parameters": [
+                    {
+                        "name": "agreement",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Vínculos paginados"
+                    },
+                    "404": {
+                        "description": "Convenio inexistente o fuera del alcance"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Convenios"
+                ],
+                "summary": "Agregar el único antecedente opcional del convenio",
+                "operationId": "ec149d7483ec8f44cd850b47320b07e7",
+                "parameters": [
+                    {
+                        "name": "agreement",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "allOf": [
+                                    {
+                                        "$ref": "#/components/schemas/MutationEnvelope"
+                                    },
+                                    {
+                                        "required": [
+                                            "linked_agreement_id",
+                                            "link_type"
+                                        ],
+                                        "properties": {
+                                            "linked_agreement_id": {
+                                                "type": "integer"
+                                            },
+                                            "link_type": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "especifico_de",
+                                                    "adenda_de",
+                                                    "renovacion_de",
+                                                    "sustituye_a"
+                                                ]
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Vínculo confirmado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MutationResult"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Conflicto"
+                    },
+                    "422": {
+                        "description": "Vínculo incompatible, duplicado o circular"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/alerts": {
+            "get": {
+                "tags": [
+                    "Avisos"
+                ],
+                "summary": "Avisos automáticos de convenios autorizados",
+                "description": "Consulta paginada por convenio. Incluye revisiones pendientes para revisores y administración, historial de cambios de estado y preavisos/vencimientos de instrumentos firmados. Se calcula al consultar, sin correo ni push.",
+                "operationId": "7f3d86d3ca096912b95782dfb3c9c173",
+                "responses": {
+                    "200": {
+                        "description": "data: avisos con agreement_id, code, title, instrument_type, type, message y relevant_date; current_page y last_page"
+                    },
+                    "401": {
+                        "description": "Autenticación requerida"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/auth/login": {
+            "post": {
+                "tags": [
+                    "Autenticación"
+                ],
+                "summary": "Iniciar sesión y obtener token Sanctum",
+                "description": "Valida las credenciales del usuario y retorna un token de acceso Bearer junto a los datos del perfil y rol.",
+                "operationId": "authLogin",
+                "requestBody": {
+                    "description": "Credenciales de acceso",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email",
+                                    "password"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "admin@unlpam.edu.ar"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "Password123!"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Autenticación exitosa",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "token": {
+                                            "type": "string",
+                                            "example": "1|2abcDefGhi..."
+                                        },
+                                        "expires_at": {
+                                            "description": "Vencimiento absoluto del token, ocho horas desde su emisión.",
+                                            "type": "string",
+                                            "format": "date-time"
+                                        },
+                                        "user": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "name": {
+                                                    "type": "string",
+                                                    "example": "Administrador General"
+                                                },
+                                                "email": {
+                                                    "type": "string",
+                                                    "example": "admin@unlpam.edu.ar"
+                                                },
+                                                "role": {
+                                                    "type": "string",
+                                                    "example": "admin"
+                                                },
+                                                "unit_id": {
+                                                    "type": "integer",
+                                                    "example": null,
+                                                    "nullable": true
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Credenciales inválidas o cuenta deshabilitada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Credenciales incorrectas o usuario inactivo."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Error de validación de formulario"
+                    }
+                }
+            }
+        },
+        "/v1/auth/me": {
+            "get": {
+                "tags": [
+                    "Autenticación"
+                ],
+                "summary": "Obtener datos del usuario autenticado",
+                "description": "Retorna el perfil del usuario, su rol y la unidad académica a la que pertenece.",
+                "operationId": "authMe",
+                "responses": {
+                    "200": {
+                        "description": "Perfil obtenido exitosamente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "name": {
+                                            "type": "string",
+                                            "example": "Administrador"
+                                        },
+                                        "email": {
+                                            "type": "string",
+                                            "example": "admin@unlpam.edu.ar"
+                                        },
+                                        "role": {
+                                            "type": "string",
+                                            "example": "admin"
+                                        },
+                                        "unit_id": {
+                                            "type": "integer",
+                                            "example": null,
+                                            "nullable": true
+                                        },
+                                        "has_global_scope": {
+                                            "type": "boolean",
+                                            "example": true
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/auth/logout": {
+            "post": {
+                "tags": [
+                    "Autenticación"
+                ],
+                "summary": "Cerrar sesión actual",
+                "description": "Revoca el token actual de Sanctum del usuario autenticado.",
+                "operationId": "authLogout",
+                "responses": {
+                    "200": {
+                        "description": "Sesión cerrada correctamente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Sesión cerrada correctamente."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/agreements/{agreement}/documents": {
+            "get": {
+                "tags": [
+                    "Documentos"
+                ],
+                "summary": "Listar documentos y su revisión",
+                "operationId": "b622a6a531ec31f11d837124e72993bb",
+                "parameters": [
+                    {
+                        "name": "agreement",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Documentos paginados, sin rutas de almacenamiento"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Documentos"
+                ],
+                "summary": "Presentar PDF privado de hasta 20 MiB para revisión administrativa",
+                "description": "Todos los roles con acceso al convenio. supersedes_id identifica una versión anterior aprobada; omitirlo para un anexo independiente. Una versión obsoleta conserva el archivo como propuesta de conflicto y responde 409 con conflict_id. Usar operation_id estable en reintentos.",
+                "operationId": "98bc3e21042aed909273b12b79708ad7",
+                "parameters": [
+                    {
+                        "name": "agreement",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "required": [
+                                    "file",
+                                    "type",
+                                    "version",
+                                    "operation_id"
+                                ],
+                                "properties": {
+                                    "file": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    },
+                                    "type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "principal",
+                                            "anexo",
+                                            "dictamen",
+                                            "resolucion",
+                                            "otro"
+                                        ]
+                                    },
+                                    "version": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                    },
+                                    "operation_id": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                    },
+                                    "supersedes_id": {
+                                        "type": "integer",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Documento pendiente o recibo original"
+                    },
+                    "409": {
+                        "description": "Propuesta conservada o reutilización inválida de operation_id"
+                    },
+                    "422": {
+                        "description": "Archivo o metadatos inválidos"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/agreements/{agreement}/documents/{document}/review": {
+            "patch": {
+                "tags": [
+                    "Documentos"
+                ],
+                "summary": "Aprobar o rechazar un PDF (solo administración)",
+                "operationId": "d21f56657bdffca7a26bdb145e6724f7",
+                "parameters": [
+                    {
+                        "name": "agreement",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "document",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "allOf": [
+                                    {
+                                        "$ref": "#/components/schemas/MutationEnvelope"
+                                    },
+                                    {
+                                        "required": [
+                                            "decision",
+                                            "reason"
+                                        ],
+                                        "properties": {
+                                            "decision": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "approved",
+                                                    "rejected"
+                                                ]
+                                            },
+                                            "reason": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Revisión auditada; se elimina el archivo rechazado, conservando metadatos"
+                    },
+                    "403": {
+                        "description": "Requiere administración"
+                    },
+                    "409": {
+                        "description": "Versión obsoleta"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/agreements/{agreement}/documents/{document}/download": {
+            "get": {
+                "tags": [
+                    "Documentos"
+                ],
+                "summary": "Descargar PDF con autorización y auditoría",
+                "operationId": "c45f5749e7417cf7f02711aa6f6f88e7",
+                "parameters": [
+                    {
+                        "name": "agreement",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "document",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "PDF como archivo adjunto"
+                    },
+                    "404": {
+                        "description": "Archivo no disponible o fuera de alcance"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/agreements/{agreement}/conflicts": {
+            "get": {
+                "tags": [
+                    "Conflictos"
+                ],
+                "summary": "Listar propuestas: administración ve todas; el autor ve las propias",
+                "operationId": "cc11d1c5d26051a4cdefaed2146c37af",
+                "parameters": [
+                    {
+                        "name": "agreement",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Conflictos paginados"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/agreements/{agreement}/conflicts/{conflict}": {
+            "get": {
+                "tags": [
+                    "Conflictos"
+                ],
+                "summary": "Consultar propuesta, instantánea al detectar conflicto y estado actual",
+                "operationId": "ef5d2e30feeb23e2d32b64bd245a8dcb",
+                "parameters": [
+                    {
+                        "name": "agreement",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "conflict",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Alternativas y versión actual que debe enviarse al resolver"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/agreements/{agreement}/conflicts/{conflict}/resolve": {
+            "post": {
+                "tags": [
+                    "Conflictos"
+                ],
+                "summary": "Resolver conflicto con la versión actual (solo administración)",
+                "description": "keep_current descarta la propuesta; apply_proposal aplica sus campos conservando los demás. Para archivos, apply_proposal presenta el PDF como pendiente: requiere luego aprobación documental. Toda resolución exige fundamento y operation_id. Si el convenio volvió a cambiar, responde 409 sin resolver.",
+                "operationId": "3cd1997d3b0921b2e423c3c4fb149937",
+                "parameters": [
+                    {
+                        "name": "agreement",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "conflict",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "allOf": [
+                                    {
+                                        "$ref": "#/components/schemas/MutationEnvelope"
+                                    },
+                                    {
+                                        "required": [
+                                            "decision",
+                                            "reason"
+                                        ],
+                                        "properties": {
+                                            "decision": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "keep_current",
+                                                    "apply_proposal"
+                                                ]
+                                            },
+                                            "reason": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Resolución auditada"
+                    },
+                    "403": {
+                        "description": "Requiere administración"
+                    },
+                    "409": {
+                        "description": "La versión actual cambió"
+                    },
+                    "422": {
+                        "description": "La propuesta ya no satisface las reglas actuales"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/agreements/{agreement}/conflicts/{conflict}/file": {
+            "get": {
+                "tags": [
+                    "Conflictos"
+                ],
+                "summary": "Descargar el PDF propuesto para comparar las alternativas",
+                "operationId": "d58d4c56bf747b672f3fbd6815bb6137",
+                "parameters": [
+                    {
+                        "name": "agreement",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "conflict",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "PDF privado"
+                    },
+                    "404": {
+                        "description": "Propuesta sin archivo disponible"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/users": {
+            "get": {
+                "tags": [
+                    "Usuarios"
+                ],
+                "summary": "Consultar usuarios, roles y unidades (solo administración)",
+                "description": "Listado de solo lectura, ordenado por identificador, con 25 usuarios por página. No expone contraseñas ni tokens.",
+                "operationId": "3ee3ac20e5898a9c56ecf8276c3b883c",
+                "parameters": [
+                    {
+                        "name": "role",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "admin",
+                                "gestor",
+                                "revisor",
+                                "consulta"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "unit_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "active",
+                        "in": "query",
+                        "description": "1 para activos, 0 para inactivos",
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "data: usuarios con id, name, email, role, active, has_global_scope y unit (id, name, code o null); links y meta de paginación."
+                    },
+                    "401": {
+                        "description": "Sin autenticación válida o cuenta desactivada"
+                    },
+                    "403": {
+                        "description": "Requiere administración"
+                    },
+                    "422": {
+                        "description": "Filtros inválidos; errors contiene los errores por campo"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Usuarios"
+                ],
+                "summary": "Crear una cuenta (solo administración)",
+                "operationId": "91eb84f5d425a7fb02f297347a7bc32a",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "email",
+                                    "password",
+                                    "password_confirmation",
+                                    "role",
+                                    "unit_id"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "minLength": 8
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string",
+                                        "format": "password"
+                                    },
+                                    "role": {
+                                        "type": "string",
+                                        "enum": [
+                                            "gestor",
+                                            "revisor",
+                                            "consulta"
+                                        ]
+                                    },
+                                    "unit_id": {
+                                        "description": "Unidad activa; null para revisión global.",
+                                        "type": "integer",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Cuenta activa creada"
+                    },
+                    "401": {
+                        "description": "Sin sesión válida"
+                    },
+                    "403": {
+                        "description": "Requiere administración"
+                    },
+                    "422": {
+                        "description": "Datos de alta inválidos"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/catalogs": {
+            "get": {
+                "tags": [
+                    "Convenios"
+                ],
+                "summary": "Consultar tipos de instrumento y unidades activas dentro del alcance del usuario",
+                "operationId": "getAgreementCatalogs",
+                "responses": {
+                    "200": {
+                        "description": "Listas units y types con id y name"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/agreements/export/csv": {
+            "get": {
+                "tags": [
+                    "Convenios"
+                ],
+                "summary": "Descargar como CSV todos los convenios autorizados que coincidan con los filtros",
+                "operationId": "exportAgreementsCsv",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/search"
+                    },
+                    {
+                        "$ref": "#/components/parameters/status"
+                    },
+                    {
+                        "$ref": "#/components/parameters/unit_id"
+                    },
+                    {
+                        "$ref": "#/components/parameters/type_id"
+                    },
+                    {
+                        "$ref": "#/components/parameters/expires_from"
+                    },
+                    {
+                        "$ref": "#/components/parameters/expires_to"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "CSV del listado",
+                        "content": {
+                            "text/csv": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "422": {
+                        "description": "Filtros inválidos"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "MutationEnvelope": {
+                "required": [
+                    "version",
+                    "operation_id"
+                ],
+                "properties": {
+                    "version": {
+                        "description": "Versión que leyó el cliente.",
+                        "type": "integer",
+                        "minimum": 1
+                    },
+                    "operation_id": {
+                        "description": "UUID estable en reintentos. Usar uno nuevo para una nueva operación.",
+                        "type": "string",
+                        "format": "uuid"
+                    }
+                },
+                "type": "object"
+            },
+            "MutationResult": {
+                "properties": {
+                    "agreement_id": {
+                        "type": "integer"
+                    },
+                    "resource_id": {
+                        "type": "integer"
+                    },
+                    "version": {
+                        "type": "integer"
+                    },
+                    "status": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "MutationConflictResult": {
+                "description": "Una propuesta con versión anterior se conserva sin modificar el convenio. Administración la resuelve desde /agreements/{agreement}/conflicts/{conflict}/resolve. Los reintentos usan la misma operation_id; versiones futuras o reutilizaciones inválidas responden 409 sin crear propuesta.",
+                "properties": {
+                    "message": {
+                        "type": "string"
+                    },
+                    "agreement_id": {
+                        "type": "integer"
+                    },
+                    "version": {
+                        "description": "Versión actual del convenio",
+                        "type": "integer"
+                    },
+                    "conflict_id": {
+                        "type": "integer"
+                    },
+                    "conflict_status": {
+                        "type": "string",
+                        "enum": [
+                            "pending",
+                            "applied",
+                            "kept_current"
+                        ]
+                    }
+                },
+                "type": "object"
+            }
+        },
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "description": "Ingrese el token Sanctum obtenido en /v1/auth/login",
+                "bearerFormat": "Sanctum token",
+                "scheme": "bearer"
+            }
+        },
+        "parameters": {
+            "search": {
+                "name": "search",
+                "in": "query",
+                "description": "Código, título, objeto, resolución o expediente",
+                "schema": {
+                    "type": "string",
+                    "maxLength": 255
+                }
+            },
+            "status": {
+                "name": "status",
+                "in": "query",
+                "description": "Estado del instrumento",
+                "schema": {
+                    "type": "string",
+                    "enum": [
+                        "draft",
+                        "review",
+                        "approved",
+                        "signed",
+                        "completed",
+                        "abandoned",
+                        "rescinded",
+                        "archived"
+                    ]
+                }
+            },
+            "type_id": {
+                "name": "type_id",
+                "in": "query",
+                "description": "ID del tipo de instrumento",
+                "schema": {
+                    "type": "integer",
+                    "minimum": 1
+                }
+            },
+            "unit_id": {
+                "name": "unit_id",
+                "in": "query",
+                "description": "ID de la unidad responsable",
+                "schema": {
+                    "type": "integer",
+                    "minimum": 1
+                }
+            },
+            "expires_from": {
+                "name": "expires_from",
+                "in": "query",
+                "description": "Vencimiento desde, inclusive",
+                "schema": {
+                    "type": "string",
+                    "format": "date"
+                }
+            },
+            "expires_to": {
+                "name": "expires_to",
+                "in": "query",
+                "description": "Vencimiento hasta, inclusive",
+                "schema": {
+                    "type": "string",
+                    "format": "date"
+                }
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Autenticación",
+            "description": "Endpoints para inicio de sesión, perfil y cierre de sesión"
+        },
+        {
+            "name": "Convenios",
+            "description": "Gestión integral de convenios, fichas, estados y filtros"
+        },
+        {
+            "name": "Avisos",
+            "description": "Avisos"
+        },
+        {
+            "name": "Documentos",
+            "description": "Documentos"
+        },
+        {
+            "name": "Conflictos",
+            "description": "Conflictos"
+        },
+        {
+            "name": "Usuarios",
+            "description": "Usuarios"
+        }
+    ]
+}
