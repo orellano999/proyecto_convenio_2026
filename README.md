@@ -117,8 +117,3 @@ npm --prefix frontend run test:integration
 
 Para ejecutar la limpieza periódica de tokens vencidos y PDFs rechazados, usá `php artisan schedule:work` en otra terminal desde `api/`.
 
-## Límites pendientes
-
-Ver [CHECKLIST-ENTREGA.md](api/CHECKLIST-ENTREGA.md). Aún faltan alertas contractuales completas, interfaz de baja lógica y consulta integral de auditoría. La aprobación se protege en la aplicación; todavía no están todas sus invariantes impuestas directamente en SQLite. No hay un catálogo normalizado global de instituciones. No se ofrecen borrados físicos de información de negocio desde la interfaz.
-
-No considerar la aprobación de las pruebas como aceptación de requisitos institucionales todavía no definidos.
