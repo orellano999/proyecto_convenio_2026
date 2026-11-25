@@ -2,6 +2,15 @@
 
 Aplicación web para registrar convenios, gestionar sus participantes y documentos, y seguir el circuito de revisión y firma. El frontend usa React con Next.js (`frontend/`), y la API usa Laravel con SQLite (`api/`).
 
+## Documentación técnica
+
+El [informe técnico](docs/informe-tecnico.pdf) acompaña los diagramas de secuencia. Para recorrer un diagrama, descargá el HTML y abrilo en el navegador. También podés abrirlo desde un clon local.
+
+| Rol | Diagrama de secuencia |
+| --- | --- |
+| Gestor | [Del inicio de sesión a la creación de un convenio en borrador](docs/diagramas/alta-gestor.html) |
+| Administrador | [Del inicio de sesión a la creación de una cuenta](docs/diagramas/alta-administrativa.html) |
+
 ## Instalación desde un clon limpio
 
 Se necesita Git, PHP 8.4 con PDO SQLite, Composer, Node.js 22.12 o posterior y npm. Los ejemplos usan PowerShell.
